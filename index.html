@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refleksi Pembelajaran - Median &amp; Modus</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&amp;family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .font-heading { font-family: 'Merriweather', Georgia, serif; }
+    .font-body { font-family: 'Lato', sans-serif; }
+
+    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    .animate-fade-in-down { animation: fadeInDown 0.8s ease-out; }
+    .animate-fade-in-up { animation: fadeInUp 0.8s ease-out 0.2s both; }
+
+    .serabi-bg {
+      background: linear-gradient(135deg, #FDF6EC 0%, #FFFCF5 100%);
+      position: relative;
+    }
+    .serabi-bg::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: radial-gradient(circle at 20% 80%, rgba(196, 145, 68, 0.03) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(196, 145, 68, 0.02) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; background-color: #C49144; color: #FDF6EC; margin-bottom: 12px; }
+    .card-number { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; color: #FDF6EC; background: linear-gradient(135deg, #C49144 0%, #A07432 100%); flex-shrink: 0; }
+    .resource-card { background-color: #FFFCF5; border: 2px solid #E8D5B0; padding: 24px; border-radius: 16px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(196, 145, 68, 0.08); }
+    .concept-box { background-color: #FFFCF5; border: 2px solid #E8D5B0; border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .step-box { background-color: #FFFCF5; border-left: 5px solid #C49144; border-radius: 8px; padding: 20px; margin: 16px 0; }
+
+    .steam-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-right: 6px; margin-bottom: 6px; }
+    .steam-s { background-color: #FFE5B4; color: #A07432; }
+    .steam-t { background-color: #B4D9FF; color: #2B5A8C; }
+    .steam-e { background-color: #D9B4FF; color: #6B3BA7; }
+    .steam-a { background-color: #B4FFD9; color: #2B7A56; }
+    .steam-m { background-color: #FFB4B4; color: #8C2B2B; }
+
+    textarea {
+      font-family: 'Lato', sans-serif;
+      color: #5C3D1E;
+      border-radius: 8px;
+      padding: 12px;
+      border: 2px solid #E8D5B0;
+      resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: #C49144; box-shadow: 0 0 0 3px rgba(196, 145, 68, 0.1); }
+
+    .btn-save {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #C49144 0%, #A07432 100%);
+      color: #FDF6EC;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 16px;
+    }
+    .btn-save:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(196, 145, 68, 0.3); }
+    .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 16px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+    }
+    .toast-success { background: #4CAF50; color: white; }
+    .toast-error { background: #ff6b6b; color: white; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full font-body">
+  <div id="app-wrapper" class="w-full h-full overflow-auto serabi-bg">
+   <div class="max-w-5xl mx-auto px-5 py-12 relative z-10"><!-- Header -->
+    <div class="animate-fade-in-down text-center mb-12">
+     <div class="badge"><i data-lucide="sparkles" style="width: 14px; height: 14px; display: inline-block; margin-right: 6px; vertical-align: text-bottom;"></i> REFLEKSI PEMBELAJARAN
+     </div>
+     <h1 class="font-heading text-5xl md:text-6xl font-bold leading-tight mb-4" id="el-main-title" style="color: #3B2412;">Refleksi Pembelajaran</h1>
+     <p class="text-xl md:text-2xl" id="el-subtitle" style="color: #8B6F4E;">Analisis Data Penjualan Serabi Ngampin</p>
+     <div class="flex justify-center gap-2 mt-6">
+      <div style="width: 60px; height: 4px; background-color: #C49144; border-radius: 2px;"></div>
+      <div style="width: 60px; height: 4px; background-color: #D4A574; border-radius: 2px; opacity: 0.6;"></div>
+      <div style="width: 60px; height: 4px; background-color: #E8D5B0; border-radius: 2px; opacity: 0.4;"></div>
+     </div>
+    </div><!-- Video Section -->
+    <div class="animate-fade-in-up resource-card">
+     <h3 class="font-heading font-bold text-2xl mb-6 text-center" id="el-video-intro" style="color: #3B2412;">📹 Tonton Video Refleksi</h3>
+     <div style="text-align:center; margin-top:20px;"><a href="https://youtu.be/1qZdT4d1614" target="_blank" style="text-decoration:none;">
+       <div style="width:100%; max-width:800px; margin:auto; border-radius:18px; overflow:hidden; position:relative; border:3px solid #caa57a; box-shadow:0 8px 20px rgba(0,0,0,0.15); cursor:pointer;"><img src="https://img.youtube.com/vi/1qZdT4d1614/hqdefault.jpg" style="width:100%; display:block;" loading="lazy" onerror="console.error('Thumbnail gagal:', this.src); this.style.background='#E8D5B0';">
+        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:90px; height:90px; background:rgba(180,120,70,0.85); border-radius:50%; display:flex; align-items:center; justify-content:center;">
+         <div style="width:0; height:0; border-top:18px solid transparent; border-bottom:18px solid transparent; border-left:28px solid white; margin-left:6px;"></div>
+        </div>
+       </div></a>
+      <p style="margin-top:10px; font-size:14px; color:#8B6F4E; font-weight: 600;">Klik gambar untuk menonton video di YouTube</p>
+     </div>
+    </div><!-- Reflection Questions -->
+    <div class="animate-fade-in-up resource-card" style="border: 2px solid #C49144; background: linear-gradient(135deg, #FFF9E6 0%, #FFFCF5 100%); margin-top: 32px;">
+     <div class="flex items-start gap-4 mb-6">
+      <div class="card-number">
+       ❓
+      </div>
+      <div style="flex: 1;">
+       <p class="badge">REFLEKSI DIRI</p>
+       <h2 class="font-heading font-bold text-2xl mb-2" style="color: #3B2412;">Menjawab Pertanyaan Refleksi</h2>
+       <p style="color: #5C3D1E; line-height: 1.6;">Jawab pertanyaan-pertanyaan berikut berdasarkan pengalamanmu</p>
+      </div>
+     </div>
+     <div class="concept-box">
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px; font-size: 15px;">1️⃣ Apa yang kamu pelajari tentang median dan modus dari kegiatan ini?</p><textarea id="answer-1" placeholder="Tuliskan jawabanmu di sini..." style="width: 100%; min-height: 100px;"></textarea>
+     </div>
+     <div class="concept-box">
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px; font-size: 15px;">2️⃣ Bagaimana median membantu mengetahui kondisi penjualan Serabi Ngampin secara umum?</p><textarea id="answer-2" placeholder="Tuliskan jawabanmu di sini..." style="width: 100%; min-height: 100px;"></textarea>
+     </div>
+     <div class="concept-box">
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px; font-size: 15px;">3️⃣ Bagaimana modus membantu menentukan rasa Serabi Ngampin yang paling diminati?</p><textarea id="answer-3" placeholder="Tuliskan jawabanmu di sini..." style="width: 100%; min-height: 100px;"></textarea>
+     </div>
+     <div class="concept-box">
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px; font-size: 15px;">4️⃣ Menurutmu, mengapa penjual perlu menggunakan data untuk menentukan jumlah produksi?</p><textarea id="answer-4" placeholder="Tuliskan jawabanmu di sini..." style="width: 100%; min-height: 100px;"></textarea>
+     </div>
+     <div class="concept-box">
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px; font-size: 15px;">5️⃣ Bagaimana hubungan kegiatan ini dengan kehidupan sehari-hari di lingkunganmu?</p><textarea id="answer-5" placeholder="Tuliskan jawabanmu di sini..." style="width: 100%; min-height: 100px;"></textarea>
+     </div><button id="save-answers-btn" class="btn-save"> <i data-lucide="save" style="width: 16px; height: 16px; display: inline-block; margin-right: 8px; vertical-align: text-bottom;"></i> Simpan Jawaban Refleksi </button>
+    </div><!-- Conclusion Section -->
+    <div class="animate-fade-in-up resource-card" style="border: 2px solid #C49144; background: linear-gradient(135deg, #FFF9E6 0%, #FFFCF5 100%); margin-top: 32px;">
+     <div class="flex items-start gap-4 mb-6">
+      <div class="card-number">
+       📝
+      </div>
+      <div style="flex: 1;">
+       <p class="badge">KESIMPULAN</p>
+       <h2 class="font-heading font-bold text-2xl mb-2" id="el-conclusion-title" style="color: #3B2412;">Kesimpulan</h2>
+       <p style="color: #5C3D1E; line-height: 1.6;">Tuliskan kesimpulanmu tentang manfaat median dan modus dalam menganalisis data</p>
+      </div>
+     </div>
+     <div style="background-color: #FFFCF5; border: 2px dashed #E8D5B0; border-radius: 8px; padding: 16px; margin-bottom: 16px;"><textarea id="conclusion-text" placeholder="Kesimpulanku:
+
+..................................................................................
+
+..................................................................................
+
+.................................................................................." style="width: 100%; border: none; background: transparent; font-size: 14px; min-height: 140px; outline: none;"></textarea>
+     </div><button id="save-conclusion-btn" class="btn-save"> <i data-lucide="save" style="width: 16px; height: 16px; display: inline-block; margin-right: 8px; vertical-align: text-bottom;"></i> Simpan Kesimpulan </button>
+    </div><!-- STEAM Reflection -->
+    <div class="animate-fade-in-up resource-card" style="border: 2px solid #C49144; background: linear-gradient(135deg, #FFF9E6 0%, #FFFCF5 100%); margin-top: 32px;">
+     <div class="flex items-start gap-4 mb-6">
+      <div class="card-number">
+       🚀
+      </div>
+      <div style="flex: 1;">
+       <p class="badge">REFLEKSI STEAM</p>
+       <h2 class="font-heading font-bold text-2xl mb-2" id="el-reflection-title" style="color: #3B2412;">Refleksi STEAM</h2>
+       <p style="color: #5C3D1E; line-height: 1.6;">Berikan pendapatmu berdasarkan pendekatan STEAM</p>
+      </div>
+     </div>
+     <div class="concept-box">
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px; font-size: 15px;"><span class="steam-badge steam-s">S - SAINS</span></p>
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">Apa yang kamu pelajari dari proses pembuatan Serabi Ngampin?</p><textarea id="answer-steam-s" placeholder="Tuliskan jawabanmu di sini..." style="width: 100%; min-height: 80px;"></textarea>
+     </div>
+     <div class="concept-box">
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px; font-size: 15px;"><span class="steam-badge steam-t">T - TEKNOLOGI</span></p>
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">Alat apa yang membantu kamu mengolah data?</p><textarea id="answer-steam-t" placeholder="Tuliskan jawabanmu di sini..." style="width: 100%; min-height: 80px;"></textarea>
+     </div>
+     <div class="concept-box">
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px; font-size: 15px;"><span class="steam-badge steam-e">E - ENGINEERING</span></p>
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">Bagaimana kamu menentukan strategi produksi?</p><textarea id="answer-steam-e" placeholder="Tuliskan jawabanmu di sini..." style="width: 100%; min-height: 80px;"></textarea>
+     </div>
+     <div class="concept-box">
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px; font-size: 15px;"><span class="steam-badge steam-a">A - ARTS</span></p>
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">Mengapa variasi rasa dan tampilan serabi penting?</p><textarea id="answer-steam-a" placeholder="Tuliskan jawabanmu di sini..." style="width: 100%; min-height: 80px;"></textarea>
+     </div>
+     <div class="concept-box">
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px; font-size: 15px;"><span class="steam-badge steam-m">M - MATEMATIKA</span></p>
+      <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">Bagaimana median dan modus membantu menganalisis data?</p><textarea id="answer-steam-m" placeholder="Tuliskan jawabanmu di sini..." style="width: 100%; min-height: 80px;"></textarea>
+     </div><button id="save-steam-btn" class="btn-save"> <i data-lucide="save" style="width: 16px; height: 16px; display: inline-block; margin-right: 8px; vertical-align: text-bottom;"></i> Simpan Refleksi STEAM </button>
+    </div><!-- Footer -->
+    <div class="animate-fade-in-up text-center mt-12">
+     <p class="text-xs" style="color: #B89B6A;">LKPD Matematika Kelas 8 • Statistika • Refleksi Pembelajaran • Median &amp; Modus</p>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      main_title: "Refleksi Pembelajaran",
+      subtitle: "Analisis Data Penjualan Serabi Ngampin",
+      video_intro: "📹 Tonton Video Refleksi",
+      conclusion_title: "Kesimpulan",
+      reflection_title: "Refleksi STEAM",
+      background_color: "#FDF6EC",
+      surface_color: "#FFFCF5",
+      text_color: "#3B2412",
+      primary_action_color: "#C49144",
+      secondary_action_color: "#5C3D1E",
+      font_family: "Merriweather",
+      font_size: 16
+    };
+
+    let currentData = [];
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        currentData = data;
+        renderSavedAnswers();
+      }
+    };
+
+    function renderSavedAnswers() {
+      const q1 = currentData.find(d => d.id === 'q1');
+      const q2 = currentData.find(d => d.id === 'q2');
+      const q3 = currentData.find(d => d.id === 'q3');
+      const q4 = currentData.find(d => d.id === 'q4');
+      const q5 = currentData.find(d => d.id === 'q5');
+      const conclusion = currentData.find(d => d.id === 'conclusion');
+      const steamS = currentData.find(d => d.id === 'steam-s');
+      const steamT = currentData.find(d => d.id === 'steam-t');
+      const steamE = currentData.find(d => d.id === 'steam-e');
+      const steamA = currentData.find(d => d.id === 'steam-a');
+      const steamM = currentData.find(d => d.id === 'steam-m');
+
+      if (q1) document.getElementById('answer-1').value = q1.answer || '';
+      if (q2) document.getElementById('answer-2').value = q2.answer || '';
+      if (q3) document.getElementById('answer-3').value = q3.answer || '';
+      if (q4) document.getElementById('answer-4').value = q4.answer || '';
+      if (q5) document.getElementById('answer-5').value = q5.answer || '';
+      if (conclusion) document.getElementById('conclusion-text').value = conclusion.answer || '';
+      if (steamS) document.getElementById('answer-steam-s').value = steamS.answer || '';
+      if (steamT) document.getElementById('answer-steam-t').value = steamT.answer || '';
+      if (steamE) document.getElementById('answer-steam-e').value = steamE.answer || '';
+      if (steamA) document.getElementById('answer-steam-a').value = steamA.answer || '';
+      if (steamM) document.getElementById('answer-steam-m').value = steamM.answer || '';
+    }
+
+    function applyConfig(config) {
+      const c = { ...defaultConfig, ...config };
+      document.getElementById('el-main-title').textContent = c.main_title;
+      document.getElementById('el-subtitle').textContent = c.subtitle;
+      document.getElementById('el-video-intro').textContent = c.video_intro;
+      document.getElementById('el-conclusion-title').textContent = c.conclusion_title;
+      document.getElementById('el-reflection-title').textContent = c.reflection_title;
+
+      const wrapper = document.getElementById('app-wrapper');
+      wrapper.style.backgroundColor = c.background_color;
+
+      document.querySelectorAll('.font-heading').forEach(el => {
+        el.style.fontFamily = `${c.font_family}, Georgia, serif`;
+        el.style.color = c.text_color;
+      });
+
+      const base = c.font_size;
+      document.getElementById('el-main-title').style.fontSize = `${base * 2.8}px`;
+      document.getElementById('el-subtitle').style.fontSize = `${base * 1.3}px`;
+    }
+
+    document.getElementById('save-answers-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('save-answers-btn');
+      btn.disabled = true;
+
+      const questions = [
+        { id: 'q1', answer: document.getElementById('answer-1').value },
+        { id: 'q2', answer: document.getElementById('answer-2').value },
+        { id: 'q3', answer: document.getElementById('answer-3').value },
+        { id: 'q4', answer: document.getElementById('answer-4').value },
+        { id: 'q5', answer: document.getElementById('answer-5').value }
+      ];
+
+      for (const q of questions) {
+        const existing = currentData.find(d => d.id === q.id);
+        if (existing) {
+          const result = await window.dataSdk.update({ ...existing, answer: q.answer });
+          if (result.isError) {
+            showToast('Gagal menyimpan jawaban', 'error');
+            btn.disabled = false;
+            return;
+          }
+        } else {
+          const result = await window.dataSdk.create({ id: q.id, type: 'question', answer: q.answer });
+          if (result.isError) {
+            showToast('Gagal menyimpan jawaban', 'error');
+            btn.disabled = false;
+            return;
+          }
+        }
+      }
+
+      showToast('Jawaban refleksi berhasil disimpan! ✨');
+      btn.disabled = false;
+    });
+
+    document.getElementById('save-conclusion-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('save-conclusion-btn');
+      btn.disabled = true;
+      const answer = document.getElementById('conclusion-text').value;
+
+      const existing = currentData.find(d => d.id === 'conclusion');
+      if (existing) {
+        const result = await window.dataSdk.update({ ...existing, answer });
+        if (result.isOk) {
+          showToast('Kesimpulan berhasil disimpan! 📝');
+        } else {
+          showToast('Gagal menyimpan kesimpulan', 'error');
+        }
+      } else {
+        const result = await window.dataSdk.create({ id: 'conclusion', type: 'conclusion', answer });
+        if (result.isOk) {
+          showToast('Kesimpulan berhasil disimpan! 📝');
+        } else {
+          showToast('Gagal menyimpan kesimpulan', 'error');
+        }
+      }
+      btn.disabled = false;
+    });
+
+    document.getElementById('save-steam-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('save-steam-btn');
+      btn.disabled = true;
+
+      const steam = [
+        { id: 'steam-s', answer: document.getElementById('answer-steam-s').value },
+        { id: 'steam-t', answer: document.getElementById('answer-steam-t').value },
+        { id: 'steam-e', answer: document.getElementById('answer-steam-e').value },
+        { id: 'steam-a', answer: document.getElementById('answer-steam-a').value },
+        { id: 'steam-m', answer: document.getElementById('answer-steam-m').value }
+      ];
+
+      for (const item of steam) {
+        const existing = currentData.find(d => d.id === item.id);
+        if (existing) {
+          const result = await window.dataSdk.update({ ...existing, answer: item.answer });
+          if (result.isError) {
+            showToast('Gagal menyimpan refleksi STEAM', 'error');
+            btn.disabled = false;
+            return;
+          }
+        } else {
+          const result = await window.dataSdk.create({ id: item.id, type: 'steam', answer: item.answer });
+          if (result.isError) {
+            showToast('Gagal menyimpan refleksi STEAM', 'error');
+            btn.disabled = false;
+            return;
+          }
+        }
+      }
+
+      showToast('Refleksi STEAM berhasil disimpan! 🚀');
+      btn.disabled = false;
+    });
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => applyConfig(config),
+        mapToCapabilities: (config) => {
+          const c = { ...defaultConfig, ...config };
+          const mkColor = (key) => ({
+            get: () => c[key] || defaultConfig[key],
+            set: (v) => { c[key] = v; window.elementSdk.setConfig({ [key]: v }); }
+          });
+          return {
+            recolorables: [
+              mkColor('background_color'),
+              mkColor('surface_color'),
+              mkColor('text_color'),
+              mkColor('primary_action_color'),
+              mkColor('secondary_action_color')
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => c.font_family || defaultConfig.font_family,
+              set: (v) => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+            },
+            fontSizeable: {
+              get: () => c.font_size || defaultConfig.font_size,
+              set: (v) => { c.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+            }
+          };
+        },
+        mapToEditPanelValues: (config) => {
+          const c = { ...defaultConfig, ...config };
+          return new Map([
+            ["main_title", c.main_title],
+            ["subtitle", c.subtitle],
+            ["video_intro", c.video_intro],
+            ["conclusion_title", c.conclusion_title],
+            ["reflection_title", c.reflection_title]
+          ]);
+        }
+      });
+    }
+
+    async function initDataSdk() {
+      const result = await window.dataSdk.init(dataHandler);
+      if (result.isError) {
+        console.error('Failed to initialize Data SDK');
+      }
+    }
+
+    initDataSdk();
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e68921ed113ea86',t:'MTc3NTIyNDUyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
